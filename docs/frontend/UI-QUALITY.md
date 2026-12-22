@@ -17,6 +17,7 @@
 | États hover/focus/active instantanés, sans transition | Transition systématique (150–200ms, easing doux) sur tout élément interactif |
 | Espacement uniforme, sans rythme | Espacement qui varie selon l'importance — blocs liés proches, sections distinctes séparées |
 | Noir/blanc purs (`#000000`/`#ffffff`) | Neutres légèrement teintés (`#0a0a0a`, etc.) |
+| Une phrase d'explication sous chaque titre, chaque case, chaque bouton | Le titre et l'action suffisent. Ce qu'on peut vraiment ne pas comprendre s'ouvre derrière un petit « ? », à deux ou trois endroits, pas partout |
 | Copy générique ("Get Started", "Welcome") | Contenu pensé pour le produit, pas du remplissage |
 
 ---

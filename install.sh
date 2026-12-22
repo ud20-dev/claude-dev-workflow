@@ -83,6 +83,8 @@ echo "  docs/ (dont docs/frontend/PROGRESS.md et docs/backend/PROGRESS.md — ch
 echo "  .claude/settings.json"
 echo "  .claude/hooks/session-start.sh"
 echo "  .claude/hooks/pre-tool-use.sh"
+echo "  .claude/hooks/guard-deps.mjs, guard-commit.sh (garde-fous : installation et commit)"
+echo "  .claude/scripts/check-deps.mjs (failles connues, à chaque session — Node 18+)"
 echo "  .claude/scripts/changelog.sh"
 echo "  .claude/scripts/merge-progress.sh"
 echo "  .claude/scripts/apply-update.sh"

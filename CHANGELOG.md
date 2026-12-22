@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-22
+
+### Added
+
+- `.claude/scripts/check-deps.mjs`: known vulnerabilities in every dependency, at each session start. Reads the lock files of npm, pnpm, yarn, Go (standard library included), Cargo, Poetry, uv, pip, Composer and Bundler, in any subfolder, and asks osv.dev in one batch: about 15 seconds where running each stack's audit tool took minutes. Runs in the background when its result is older than 6 hours, so a session never waits for the network. A file that could not be checked is reported as not checked, never as clean. Needs Node 18+; without it, the hook says so.
+- `.claude/hooks/guard-deps.mjs`: looks at a package before it is installed (npm, pnpm, yarn, bun, Go, pip, uv, Poetry, Cargo) and refuses one that does not exist, is deprecated, is less than a month old, or has a known vulnerability. Found via real usage: a project was building its desktop app with a language version that had 28 vulnerabilities fixed since, and nothing said so.
+- `.claude/hooks/guard-commit.sh`: refuses a commit that contains a secrets file; asks once, per set of files, whether `docs/` follows the code.
+- `docs/SECURITY.md` > "Dépendances": what to do about a vulnerability, and where to write the ones reviewed and accepted (the check then stops reporting them).
+- `docs/frontend/FEEDBACK.md`, `docs/backend/FEEDBACK.md`: seven generic (`Date : —`) patterns from a real multi-repository project — too much text on screen, fixed-height scroll box, session code checked only over HTTP, looking at a secret to check it exists, advising to delete a production variable, an old route left open after a new rule, too few random values in tests.
+- `tests/`: checks for the lock file readers and the install guard (`node --test tests/*.test.mjs`). Not installed into projects.
+
+### Changed
+
+- `docs/CLAUDE.md` > "Règles absolues": four lines (dependencies, secrets, "done" means seen working, text in an interface). `docs/frontend/UI-QUALITY.md`: one symptom.
+- `.claude/settings.json`: one more `SessionStart` hook, and a `PreToolUse` entry for `Bash`. A project already on 2.x adds these two keys by hand (step 3 of "Mise à jour du template").
+
 ## [2.5.0] - 2026-09-18
 
 ### Changed

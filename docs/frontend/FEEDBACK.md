@@ -68,3 +68,24 @@
 - Réflexe observé : la section est mise en `svh`/`vh`/`min-h-screen` sans vérifier si son contenu grandit avec elle (`flex-1`, `h-full` sur des enfants qui se répartissent l'espace) ou s'il a une taille intrinsèquement fixe (carte, image, bloc de texte court en `h-[Npx]`/`min-h-[Npx]`) — sur petit/moyen écran l'écart est invisible, les deux tailles restent proches
 - Pourquoi c'est un problème : sur un grand écran (moniteur externe, PC portable large), la section s'étire pour remplir tout l'espace disponible alors que le contenu à hauteur fixe reste bloqué à sa taille — résultat : une impression de contenu minuscule perdu dans un grand vide, invisible tant que personne ne teste sur un grand écran
 - Correction attendue : avant d'utiliser `svh`/`vh`/`min-h-screen` sur une section, vérifier si son contenu est à taille fixe ou s'il grandit avec elle. Si fixe, plafonner la hauteur avec `min()` pour qu'elle ne dépasse jamais la taille réelle du contenu (`min-h-[min(85svh,850px)]` plutôt que `min-h-[85svh]` seul) ; si le contenu grandit avec la section (`flex-1`), pas de plafond nécessaire. Détection rapide : chercher les sections en `svh`/`vh`/`min-h-screen` dont des enfants sont en `h-[Npx]`/`min-h-[Npx]` fixe sans `flex-1`
+
+### Trop de texte à l'écran
+- Date : —
+- Contexte : page d'application, formulaire, tableau de bord
+- Réflexe observé : ajouter une phrase d'explication sous chaque titre, une légende sous chaque chiffre, un paragraphe avant chaque formulaire — souvent pour redire le titre avec d'autres mots
+- Pourquoi c'est un problème : l'utilisateur ne lit plus rien, y compris la seule phrase utile. L'écran paraît compliqué alors que l'action est simple
+- Correction attendue : garder le titre, la donnée et l'action. Une explication vraiment nécessaire s'ouvre à la demande (petit « ? »), là où un nouvel utilisateur hésiterait. Relire l'écran fini en cachant chaque phrase : si rien ne manque, la supprimer
+
+### Zone à hauteur fixe qui défile au milieu d'une page
+- Date : —
+- Contexte : liste qui change de longueur, page qui « saute » au chargement
+- Réflexe observé : enfermer le contenu dans une boîte de hauteur fixe avec son propre défilement
+- Pourquoi c'est un problème : contenu coupé, deux défilements imbriqués, presque inutilisable au doigt
+- Correction attendue : c'est la page qui défile. Pour un état vide ou un chargement stable, une hauteur **minimale**, jamais fixe
+
+### Code de session ou de cookie vérifié seulement en local
+- Date : —
+- Contexte : connexion, cookies, redirections, adresses absolues
+- Réflexe observé : considérer que ça marche parce que ça marche sur `localhost`
+- Pourquoi c'est un problème : en HTTPS, les cookies changent de nom (`__Secure-`) et de règles (`Secure`, `SameSite`), le domaine aussi. Le défaut n'apparaît qu'en ligne, pour tout le monde
+- Correction attendue : lire la session à un seul endroit du code, prévoir les deux cas, et essayer sur une adresse HTTPS avant d'annoncer que c'est fait

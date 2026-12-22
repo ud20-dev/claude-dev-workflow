@@ -1,5 +1,5 @@
 # CLAUDE
-> Version du template : 2.5.0
+> Version du template : 2.6.0
 > LIRE EN PREMIER. Toujours. Sans exception.
 > Ce fichier est le cerveau du projet — il n'explique rien lui-même, il oriente vers `docs/frontend/`, `docs/backend/` ou les fichiers partagés à la racine de `docs/`.
 > Ne jamais supposer le contexte — lire `docs/frontend/PROGRESS.md` et/ou `docs/backend/PROGRESS.md` selon la couche juste après.
@@ -51,7 +51,7 @@ Règle de fond : tout ce qui définit le projet dans son ensemble (vision, déci
 
 **Tout nouveau fichier structurel** ajouté à `docs/` au-delà de cette liste (ex. `API.md`, `INTERNAL.md`, un fichier `backend/[NOM].md` propre au projet) doit être ajouté **dans le même changement** à cette arborescence et à la table "Index — quand lire quoi" ci-dessous, avec sa ligne "lire quand". Un fichier qui existe sur disque mais n'apparaît dans aucun des deux est invisible pour toute tâche future, même appliquée à la lettre — la carte doit rester exacte, pas seulement le territoire.
 
-En dehors de `docs/`, `.claude/settings.json` et `.claude/hooks/session-start.sh` chargent automatiquement ce fichier et les sessions récentes en début de session, `.claude/hooks/pre-tool-use.sh` affiche un rappel ciblé avant chaque écriture/édition de fichier selon le chemin touché (ex. un fichier dans `components/` rappelle de vérifier `COMPONENTS.md` — jamais de blocage, juste un rappel visible au bon moment plutôt qu'une règle textuelle livrée à l'auto-discipline), `.claude/scripts/changelog.sh` affiche ce qui a changé en amont et comment migrer, et `.claude/scripts/apply-update.sh` applique automatiquement la partie mécanique d'une mise à jour (voir "Mise à jour du template").
+En dehors de `docs/`, `.claude/settings.json` et `.claude/hooks/session-start.sh` chargent automatiquement ce fichier et les sessions récentes en début de session, `.claude/hooks/pre-tool-use.sh` affiche un rappel ciblé avant chaque écriture/édition de fichier selon le chemin touché (ex. un fichier dans `components/` rappelle de vérifier `COMPONENTS.md` — jamais de blocage, juste un rappel visible au bon moment plutôt qu'une règle textuelle livrée à l'auto-discipline), `.claude/scripts/changelog.sh` affiche ce qui a changé en amont et comment migrer, `.claude/scripts/apply-update.sh` applique automatiquement la partie mécanique d'une mise à jour (voir "Mise à jour du template"), `.claude/scripts/check-deps.mjs` cherche les failles connues dans toutes les dépendances à chaque session, `.claude/hooks/guard-deps.mjs` refuse d'installer un paquet inconnu, abandonné, tout neuf ou vulnérable, et `.claude/hooks/guard-commit.sh` refuse un commit qui contient un fichier de secrets et demande une fois si la doc suit.
 
 ---
 
@@ -110,6 +110,10 @@ Une nouvelle information à ajouter : identifier d'abord son axe, puis chercher 
 - Lire uniquement le fichier ciblé — jamais tout `docs/` ni tout un sous-dossier `frontend/`/`backend/` en bloc
 - `docs/` est la seule mémoire qui compte pour ce projet. Si l'IA a par ailleurs un système de mémoire personnel qui persiste entre projets, il ne doit jamais contenir d'information spécifique à *ce* projet (nom, décisions, bugs, préférences produit) — seulement des habitudes de collaboration générales, valables ailleurs aussi. Une info spécifique au projet retenue hors de `docs/` est une info qu'une future session ne verra jamais
 - Ne jamais toucher la branche main directement
+- Dépendances → le hook de début de session affiche les failles connues ; une faille qui a une correction passe **avant** toute autre tâche (une ligne à l'utilisateur, corriger, tester). Une installation refusée par `guard-deps.mjs` ne se contourne jamais — voir SECURITY.md ("Dépendances")
+- Secrets → ne jamais afficher, mesurer ni recopier une valeur de `.env` ou équivalent, même pour vérifier qu'elle existe ; demander à l'utilisateur — voir backend/FEEDBACK.md
+- "C'est fait" → seulement après l'avoir vu marcher (page ouverte, test passé, serveur qui répond). Ce qui n'a pas été vérifié se dit
+- Texte d'une interface → seulement ce qui sert à agir — voir UI-QUALITY.md et frontend/FEEDBACK.md ("Trop de texte à l'écran")
 - Frontend : `STYLE.md` + `preset-actif.md` toujours ensemble ; `presets/` n'est jamais lu pour une tâche ; si `preset-actif.md` n'existe pas → demander avant de coder une valeur stack-spécifique
 - Avant de styliser un bouton/carte/input → vérifier STYLE.md + COMPONENTS.md, jamais de valeur "proche" — voir FEEDBACK.md ("Dérive de style entre pages")
 - Avant de positionner un bloc → vérifier STYLE.md (Mise en page) + PAGES.md — voir FEEDBACK.md ("Positionnement improvisé...")
@@ -169,7 +173,7 @@ Si le doute persiste après cette table → demander à l'utilisateur plutôt qu
 | backend/ERRORS.md | Bug backend (API, base de données, auth) — vérifier si déjà résolu |
 | frontend/FEEDBACK.md | Avant une tâche frontend où un réflexe IA connu pourrait se reproduire |
 | backend/FEEDBACK.md | Avant une tâche backend où un réflexe IA connu pourrait se reproduire |
-| SECURITY.md | Avant/après tout travail de sécurité — liste des failles à corriger |
+| SECURITY.md | Avant/après tout travail de sécurité — liste des failles à corriger ; section "Dépendances" dès qu'une faille est signalée en début de session |
 
 `ERRORS.md`/`FEEDBACK.md`/`DECISIONS.md` grossissent sans limite au fil des mois — chaque entrée a un titre `### [Titre]` dès le départ pour ça : sur un fichier devenu volumineux, grep par mot-clé sur les titres avant de tout lire en entier, plutôt que de payer une lecture complète à chaque bug/décision.
 
@@ -196,6 +200,7 @@ Si le doute persiste après cette table → demander à l'utilisateur plutôt qu
 | Réflexe IA à corriger (backend) | "Ajoute dans backend/FEEDBACK.md — [pattern]" |
 | Installer un preset de style | "Installe le preset [nom] — copie frontend/presets/[nom].md vers frontend/preset-actif.md" |
 | Changer de preset de style | "Remplace frontend/preset-actif.md par le preset [nom]" |
+| Vérifier les dépendances maintenant | "Vérifie les dépendances" — lance `node .claude/scripts/check-deps.mjs --fresh` |
 | Vérifier une mise à jour maintenant | "Vérifie si le template a une mise à jour" |
 
 ---

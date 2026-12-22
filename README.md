@@ -1,5 +1,5 @@
 # claude-dev-workflow
-> Version 2.5.0
+> Version 2.6.0
 
 Un système de documentation structuré pour travailler efficacement avec Claude sur des projets web.
 
@@ -127,6 +127,7 @@ Et un réflexe CSS n'a rien à faire dans le contexte d'une tâche sur l'API.
 | Installer un preset de style | "Installe le preset [nom]" — copie docs/frontend/presets/[nom].md vers docs/frontend/preset-actif.md |
 | Fin de session | "Mets à jour docs/frontend/PROGRESS.md (ou backend) session [numéro]" |
 | Fusionner PROGRESS.md à la main (sans GitHub Actions) | "Fusionne PROGRESS.md" |
+| Vérifier les dépendances | "Vérifie les dépendances" (fait aussi automatiquement à chaque début de session) |
 | Vérifier une mise à jour du template | "Vérifie si le template a une mise à jour" (fait aussi automatiquement à chaque début de session) |
 
 ---
@@ -140,6 +141,22 @@ Détail de la procédure dans `docs/CLAUDE.md` > "Mise à jour du template".
 
 ---
 
+## Les garde-fous
+
+Une règle écrite s'oublie. Celles-ci s'appliquent toutes seules, dans n'importe quel projet.
+
+| Garde-fou | Quand | Ce qu'il fait |
+|---|---|---|
+| Dépendances | À chaque début de session | Cherche les failles connues dans **toutes** les dépendances du projet et affiche la version qui corrige. En arrière-plan : la session n'attend jamais |
+| Installation | Avant chaque `npm install`, `pip install`, `go get`, `cargo add`… | Refuse un paquet qui n'existe pas (nom inventé par l'IA), abandonné, de moins d'un mois, ou avec une faille connue |
+| Commit | Avant chaque `git commit` | Refuse un fichier de secrets (`.env`, clé). Demande une fois si la documentation suit |
+
+Lus : npm, pnpm, yarn, Go, Cargo, Poetry, uv, pip, Composer, Bundler, même dans un sous-dossier. La source est [osv.dev](https://osv.dev), la base publique des failles : seuls le nom et la version des paquets lui sont envoyés. Il faut Node 18 ou plus ; sans Node, le reste du système marche et le hook le signale.
+
+À la main : `node .claude/scripts/check-deps.mjs --fresh`. Une faille examinée et acceptée se note dans `docs/SECURITY.md` avec son identifiant et le mot « Accepté » : elle ne revient plus.
+
+---
+
 ## Pourquoi ça marche
 
 | Sans ce système | Avec ce système |
@@ -150,6 +167,7 @@ Détail de la procédure dans `docs/CLAUDE.md` > "Mise à jour du template".
 | Progression perdue entre sessions | Sessions numérotées dans PROGRESS.md |
 | Conflit git entre dev frontend et backend sur le suivi | Chacun son PROGRESS.md, fusion automatique sur main |
 | Projet abandonné quand on se perd | Prochaine étape claire à chaque session |
+| Faille découverte des mois après | Signalée au prochain début de session, avec sa correction |
 
 ---
 
@@ -162,7 +180,7 @@ cd ton-projet
 curl -fsSL https://raw.githubusercontent.com/ud20-dev/claude-dev-workflow/main/install.sh | bash
 ```
 
-Installe `docs/`, `.claude/` (hook `SessionStart` qui charge `docs/CLAUDE.md` et les sessions récentes automatiquement, scripts `changelog.sh`/`merge-progress.sh`/`apply-update.sh`, skills `bum-dev`/`minmax`/`unslop`) et `.github/workflows/merge-progress.yml` directement à la racine de `ton-projet`. N'écrase jamais un fichier existant — s'arrête sans rien toucher si `docs/`, `.claude/settings.json`/`hooks`/`scripts`/`SKILLS` ou le workflow existent déjà.
+Installe `docs/`, `.claude/` (hook `SessionStart` qui charge `docs/CLAUDE.md` et les sessions récentes automatiquement, garde-fous des dépendances et des commits, scripts `changelog.sh`/`merge-progress.sh`/`apply-update.sh`/`check-deps.mjs`, skills `bum-dev`/`minmax`/`unslop`) et `.github/workflows/merge-progress.yml` directement à la racine de `ton-projet`. N'écrase jamais un fichier existant — s'arrête sans rien toucher si `docs/`, `.claude/settings.json`/`hooks`/`scripts`/`SKILLS` ou le workflow existent déjà.
 
 **Option 2 — clone local, sans réseau au moment de l'installation :**
 
